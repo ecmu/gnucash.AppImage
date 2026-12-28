@@ -67,7 +67,7 @@ jobs:
           echo "filepath=$APPIMAGE_FILE" >> $GITHUB_OUTPUT
 
       - name: Upload AppImage as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gnucash-appimage-${{ github.sha }}
           path: ${{ steps.appimage.outputs.filepath }}
@@ -91,7 +91,7 @@ jobs:
           cat checksums.txt
 
       - name: Upload checksums
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: checksums-${{ github.sha }}
           path: output/checksums.txt
