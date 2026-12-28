@@ -24,9 +24,10 @@ jobs:
         id: upstream
         run: |
           # Récupère le dernier tag de GnuCash (format: 5.14, 5.15, ...)
-          LATEST=$(curl -s https://api.github.com/repos/Gnucash/gnucash/tags \
-            | jq -r '[.[].name | select(test("^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"))] | first')
-          
+          JSON=$(curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "https://api.github.com/repos/Gnucash/gnucash/tags?per_page=100") \
+            || { echo "Échec de l'appel à l'API GitHub" >&2; exit 1; }
+
+          LATEST=$(jq -r '[.[].name | select(test("^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"))] | sort_by(split(".") | map(tonumber)) | last' <<< "$JSON")
           echo "Dernier tag upstream: $LATEST"
           echo "version=${LATEST}" >> $GITHUB_OUTPUT
 
