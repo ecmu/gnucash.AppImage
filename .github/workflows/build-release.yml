@@ -64,7 +64,7 @@ jobs:
             network=host
 
       - name: Cache Docker layers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/.buildx-cache
           key: ${{ runner.os }}-buildx-${{ hashFiles('Dockerfile') }}
@@ -72,7 +72,7 @@ jobs:
             ${{ runner.os }}-buildx-
 
       - name: Cache build artifacts
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             build/gnucash-*.tar.bz2

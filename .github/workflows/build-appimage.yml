@@ -38,7 +38,7 @@ jobs:
           chmod +x build.sh build-gnucash.sh
 
       - name: Cache build directory
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             build/gnucash-*.tar.bz2
