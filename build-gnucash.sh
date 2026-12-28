@@ -458,37 +458,28 @@ echo "✅ Runtime Python copié dans AppDir"
 #endregion
 #region AppDir : Finalisation avec linuxdeploy
 
+pushd build
+
 # Installation de linuxdeploy
-if [ ! -f "/usr/local/bin/linuxdeploy" ]; then
+if [ ! -f "linuxdeploy/AppRun" ]; then
     echo "Téléchargement de linuxdeploy..."
-    pushd build
     if [ ! -f "./linuxdeploy-x86_64.AppImage" ]; then
         wget -q --show-progress https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
         chmod +x ./linuxdeploy-x86_64.AppImage
     fi
     # Extraire l'AppImage pour l'utiliser dans Docker (évite les problèmes FUSE)
     ./linuxdeploy-x86_64.AppImage --appimage-extract >/dev/null 2>&1
-    # Garder toute la structure squashfs-root dans /usr/local/share
-    sudo mkdir -p /usr/local/share/linuxdeploy
-    sudo cp -r squashfs-root/* /usr/local/share/linuxdeploy/
-    # Créer un wrapper dans /usr/local/bin
-    echo '#!/bin/bash' | sudo tee /usr/local/bin/linuxdeploy > /dev/null
-    echo 'exec /usr/local/share/linuxdeploy/AppRun "$@"' | sudo tee -a /usr/local/bin/linuxdeploy > /dev/null
-    sudo chmod +x /usr/local/bin/linuxdeploy
-    rm -rf squashfs-root
-    popd
+    mv squashfs-root linuxdeploy
     echo "✅ linuxdeploy installé"
 else
     echo "✅ linuxdeploy déjà installé"
 fi
 
-pushd build
-
 # Maintenant, un SEUL appel à linuxdeploy pour l'exécutable principal
 # (cela va aussi vérifier/compléter les dépendances et créer les liens symboliques)
 echo ""
 echo "Finalisation avec linuxdeploy..."
-linuxdeploy --appdir=AppDir --executable=AppDir/usr/local/bin/gnucash
+linuxdeploy/AppRun --appdir=AppDir --executable=AppDir/usr/local/bin/gnucash
 
 echo ""
 echo "Déplace les fichiers de /usr vers /usr/local (bin, lib)..."
@@ -535,31 +526,22 @@ popd
 #endregion
 #region AppImage : Création
 
+pushd build
+
 # Installation de appimagetool
-if [ ! -f "/usr/local/bin/appimagetool" ]; then
+if [ ! -f "appimagetool/AppRun" ]; then
     echo "Téléchargement de appimagetool..."
-    pushd build
     if [ ! -f "./appimagetool-x86_64.AppImage" ]; then
         wget -q --show-progress https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
         chmod +x ./appimagetool-x86_64.AppImage
     fi
     # Extraire l'AppImage pour l'utiliser dans Docker (évite les problèmes FUSE)
     ./appimagetool-x86_64.AppImage --appimage-extract >/dev/null 2>&1
-    # Garder toute la structure squashfs-root dans /usr/local/share
-    sudo mkdir -p /usr/local/share/appimagetool
-    sudo cp -r squashfs-root/* /usr/local/share/appimagetool/
-    # Créer un wrapper dans /usr/local/bin
-    echo '#!/bin/bash' | sudo tee /usr/local/bin/appimagetool > /dev/null
-    echo 'exec /usr/local/share/appimagetool/AppRun "$@"' | sudo tee -a /usr/local/bin/appimagetool > /dev/null
-    sudo chmod +x /usr/local/bin/appimagetool
-    rm -rf squashfs-root
-    popd
+    mv squashfs-root appimagetool
     echo "✅ appimagetool installé"
 else
     echo "✅ appimagetool déjà installé"
 fi
-
-pushd build
 
 # Créer le script AppRun (tout est dans /usr/local maintenant)
 cat > AppDir/AppRun << 'EOF'
@@ -608,7 +590,7 @@ chmod +x AppDir/AppRun
 echo ""
 echo "=== Création de l'AppImage ==="
 mkdir -p "$SCRIPTPATH/output"
-ARCH=x86_64 appimagetool --no-appstream AppDir "$SCRIPTPATH/output/GnuCash-${GNUCASH_VERSION}-x86_64.AppImage"
+ARCH=x86_64 appimagetool/AppRun --no-appstream AppDir "$SCRIPTPATH/output/GnuCash-${GNUCASH_VERSION}-x86_64.AppImage"
 
 echo ""
 echo "=== AppImage créée avec succès ==="
